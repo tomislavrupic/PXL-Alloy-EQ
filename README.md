@@ -1,14 +1,16 @@
 # PXL Alloy EQ
 
-[Listen to the five-pass demo](https://tomislavrupic.github.io/PXL-Alloy-EQ/) · [Download for Apple Silicon](https://github.com/tomislavrupic/PXL-Alloy-EQ/releases/download/v0.2.2/PXL-Alloy-EQ-0.2.2-Apple-Silicon.dmg) · [Release notes and checksum](https://github.com/tomislavrupic/PXL-Alloy-EQ/releases/tag/v0.2.2)
+[Compare Dry, Bass Core and Full](https://tomislavrupic.github.io/PXL-Alloy-EQ/#bass-core) · [Download for Apple Silicon](https://github.com/tomislavrupic/PXL-Alloy-EQ/releases/download/v0.3.0/PXL-Alloy-EQ-0.3.0-Apple-Silicon.dmg) · [Release notes and checksum](https://github.com/tomislavrupic/PXL-Alloy-EQ/releases/tag/v0.3.0)
+
+**New in 0.3.0** · Send any of six bands through Analog Core. Start with **Bass Core** to drive the low end through Iron at 160 Hz, with the EQ gain flat. Choose Tonal for the sustain or Transient for the attack. The strip above the graph shows what reaches the circuit.
 
 Shape the attack and sustain of a sound independently. Six dynamic bands can target transients, tonal content or both. Double-click a trace in Split to create a band. Use Auto or set threshold, ratio, attack and release by hand.
 
-![PXL Alloy EQ showing the transient and tonal layers together](media/Split-Focus-Dark.png)
+![PXL Alloy EQ showing band 1 routed to Iron in the Bass Core preset](media/Bass-Core-Dark.png)
 
 ## Installation
 
-Version 0.2.2 includes AUv2 and VST3 for Apple Silicon running macOS 12 or later. Download the signed, Apple-notarized disk image from Releases. The repository archive contains the website only.
+Version 0.3.0 includes AUv2 and VST3 for Apple Silicon running macOS 12 or later. Download the signed, Apple-notarized disk image from Releases. The repository archive contains the website only.
 
 1. Quit your DAW. If upgrading, back up any previous copy outside the plug-in folders.
 2. Open the disk image. In Finder press Shift-Command-G, paste the folder for your format and press Return. Create the final folder if needed.
@@ -22,6 +24,8 @@ Version 0.2.2 includes AUv2 and VST3 for Apple Silicon running macOS 12 or later
 Eject the disk, reopen the host and rescan plug-ins if necessary. Look for **PXL Alloy EQ** under Pixel Records. The disk image includes a [user guide](Guide.md) and third-party notices.
 
 ## First listen
+
+[Listen to Mirror Patch](https://tomislavrupic.github.io/PXL-Alloy-EQ/#bass-core) with the same four bars dry, through Bass Core and through Full. The examples are matched to within 0.01 LUFS. All enabled sends share one circuit. Bass saturation can generate harmonics above the selected range. Older sessions open in Full mode. Save a copy before upgrading.
 
 Load **Split Focus** on a drum loop. Solo the transient layer, then the tonal layer. Switch Solo off before bouncing. Try **Soften Attack** for the initial edge or **Tame the Ring** for a resonant decay near 246 Hz.
 

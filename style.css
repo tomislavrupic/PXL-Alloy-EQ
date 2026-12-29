@@ -143,3 +143,48 @@ html:has(dialog[open]){overflow:hidden}
 #motion{right:calc(max(6vw,18px) + 52px);height:40px}
 #motion svg{margin:auto}
 #motion:hover,#motion:focus-visible,.zoom:focus-visible .enlarge{background:var(--ink);color:#000}
+
+/* Mirror Patch listening deck */
+#bass-player{border:1px solid #383838;border-radius:9px;overflow:hidden;background:linear-gradient(112deg,#191a1c,#101113);margin-bottom:20px}
+.bass-passes{display:grid;grid-template-columns:repeat(3,1fr);background:#101112}
+.bass-passes button{padding:21px 8px;display:flex;align-items:center;justify-content:center;gap:14px;font:650 clamp(15px,1.35vw,22px)/1.2 Alloy,sans-serif;letter-spacing:-.04em;border-bottom:1px solid #373737;color:#bcbcbb}
+.bass-passes button+button{border-left:1px solid #373737}
+.bass-passes button:hover{color:white;background:#202021}
+.bass-passes button[aria-pressed=true]{color:var(--ink);background:linear-gradient(#2c201d,#3b2119);border-bottom-color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+.bass-passes button:focus-visible{outline-offset:-5px}
+.bass-passes span{border:1px solid #656565;color:#c1c0bb;border-radius:50%;font:600 13px/26px var(--mono);width:28px;height:28px}
+.bass-passes [aria-pressed=true] span{background:var(--accent);border-color:transparent;color:var(--black)}
+.bass-deck{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(20px,3vw,48px);padding:30px clamp(22px,3vw,48px)}
+#bass-play{width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--black);fill:currentColor}
+#bass-play:hover{background:var(--ink)}
+.bass-track{height:clamp(90px,9vw,140px);position:relative;background:repeating-linear-gradient(90deg,#ffffff17 0 1px,transparent 1px 25%)}
+.bass-track svg,#bass-position{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#bass-wave{color:#bd6d52}
+#bass-elapsed{color:#ff7745;clip-path:inset(0 calc(100% - var(--at,0%)) 0 0)}
+#bass-position{appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer}
+#bass-position::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:clamp(90px,9vw,140px);background:white;box-shadow:0 0 7px #0009}
+#bass-position::-moz-range-thumb{width:2px;height:100%;background:white;border:0;border-radius:0}
+.bass-tools,.bass-info span,#split-all{font:500 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.045em}
+.bass-tools{display:grid;gap:12px}
+#bass-loop{display:flex;gap:9px;align-items:center;justify-content:center;padding:9px 13px;border:1px solid #555;border-radius:5px;text-transform:uppercase;font-size:11px}
+#bass-loop[aria-pressed=true]{color:#ff9367;border-color:var(--accent)}
+.bass-info{padding:16px clamp(22px,3vw,48px);background:#ffffff03;border-top:1px solid #323232;gap:14px}
+.bass-info p{max-width:none;color:var(--ink);font-size:16px}
+.bass-info span{color:var(--quiet);white-space:nowrap}
+#split-all{color:var(--accent);padding:10px 0}
+#split-all:hover{color:var(--ink)}
+@media(max-width:740px){
+ .bass-passes button{flex-direction:column;gap:8px;font-size:clamp(12px,3.8vw,16px);padding:14px 0}
+ .bass-passes span{width:22px;height:22px;font-size:11px;line-height:20px}
+ .bass-deck{grid-template-columns:auto 1fr;gap:15px;padding:20px 16px 12px}
+ #bass-play{width:46px;height:46px}
+ #bass-play svg{width:21px}
+ .bass-tools{grid-column:span 2;display:flex;align-items:center;justify-content:space-between}
+ #bass-loop{min-height:44px}
+ .bass-info{padding:13px 16px;flex-direction:column;align-items:flex-start;gap:6px}
+ .bass-info p{font-size:14px}
+ .bass-info span{font-size:10px}
+ .views{display:flex;flex-wrap:wrap;justify-content:flex-start}
+ .views button{flex:1 0 auto;padding:8px 10px}
+ #split-all{margin-right:20px}
+}

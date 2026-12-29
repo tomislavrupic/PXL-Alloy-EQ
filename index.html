@@ -3,26 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PXL Alloy EQ — Pixel Records</title>
+<title>PXL Alloy EQ 0.3.0 — Pixel Records</title>
 <meta name="theme-color" content="#090909">
-<meta name="description" content="Listen to PXL Alloy EQ. Six dynamic bands for transients and tone, 96 dB/oct cuts, masking analysis and three Analog Core circuits.">
-<meta property="og:title" content="PXL Alloy EQ — Pixel Records">
-<meta property="og:description" content="Hear how a metal strike changes when you shape its attack and sustain separately.">
+<meta name="description" content="Route Analog Core to individual bands in PXL Alloy EQ 0.3.0. Hear Bass Core on Mirror Patch, explore six dynamic bands and cut lows and highs at up to 96 dB/oct.">
+<meta property="og:title" content="PXL Alloy EQ 0.3.0 — Pixel Records">
+<meta property="og:description" content="Hear the same four bars dry, with Iron on the bass, and with Iron across the full mix. Switch between level-matched takes.">
 <link rel="canonical" href="https://tomislavrupic.github.io/PXL-Alloy-EQ/">
 <meta property="og:url" content="https://tomislavrupic.github.io/PXL-Alloy-EQ/">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://tomislavrupic.github.io/PXL-Alloy-EQ/media/Split-Focus-Dark.png">
-<meta property="og:image:alt" content="PXL Alloy EQ with the orange attack and blue sustain on a single plot">
+<meta property="og:image" content="https://tomislavrupic.github.io/PXL-Alloy-EQ/media/Bass-Core-Dark.png">
+<meta property="og:image:alt" content="PXL Alloy EQ showing Bass Core with band 1 routed to Iron">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<noscript><style>.passes,.player,.views,.circuits,#split-all{display:none}audio[controls]{width:100%}</style></noscript>
 <script src="waves.js" defer></script>
 <script src="alloy.js" defer></script>
 </head>
 <body id="top">
 <header class="wrap">
   <a class="brand" href="#top" aria-label="Pixel Records home"><svg viewBox="0 0 60 30" aria-hidden="true"><path fill="currentColor" d="M0 30 16 0h12L12 30zm16 0L32 0h12L28 30zm16 0L48 0h12L44 30z"/></svg>PIXEL RECORDS</a>
-  <nav aria-label="Explore Alloy EQ"><a href="#listen">Listen</a><a href="#interface">Interface</a><a href="#core">Analog Core</a><a class="version" href="#build">Download 0.2.2 <span>↘</span></a></nav>
+  <nav aria-label="Explore Alloy EQ"><a href="#bass-core">Listen</a><a href="#interface">Interface</a><a href="#core">Analog Core</a><a class="version" href="#build">Download 0.3.0 <span>↘</span></a></nav>
 </header>
 <main>
 <section class="hero" aria-labelledby="name">
@@ -30,9 +31,9 @@
     <div class="intro">
       <div class="tag">Six-band dynamic equalizer</div>
       <h1 id="name" aria-label="PXL Alloy EQ">ALLOY<span>EQ <svg id="print" viewBox="0 0 400 112" aria-hidden="true"></svg></span></h1>
-      <p>Shape attack and sustain separately. Cut lows and highs at up to 96 dB/oct, then dial in your favourite analog colour.</p>
+      <p>Add analog colour to the bands you choose. Shape attack and sustain separately, with low and high cuts up to 96 dB/oct.</p>
       <div class="actions">
-        <a id="hear" class="cta" href="#listen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1 15 8 2 15z"/></svg>Hear the split</a>
+        <a id="hear" class="cta" href="#bass-core"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1 15 8 2 15z"/></svg>Hear Bass Core</a>
         <a class="detail" href="#interface">View interface <span>↓</span></a>
       </div>
       <div class="formats">AU &nbsp;/&nbsp; VST3 <i></i> Apple Silicon <i></i> macOS 12+</div>
@@ -49,8 +50,37 @@
     </button>
   </div>
 </section>
-<section id="listen" class="block wrap">
+<section id="bass-core" class="block wrap" aria-labelledby="bass-title">
   <div class="tag">01 &nbsp; / &nbsp; Listening room</div>
+  <div class="row lead"><h2 id="bass-title">Hear Bass Core.</h2><p>Four bars of Mirror Patch, level matched. Hear the dry signal, then Iron on a 160 Hz low shelf, then the same circuit on the full mix.</p></div>
+  <audio id="bass-audio" controls preload="none" src="media/Alloy-Bass-Core.wav" aria-label="Dry, Bass Core and Full in sequence"></audio>
+  <div id="bass-player" hidden>
+    <div class="bass-passes" role="group" aria-label="Switch sound at the same point in the four bars">
+      <button type="button" aria-pressed="true"><span>A</span>Dry</button>
+      <button type="button" aria-pressed="false"><span>B</span>Bass Core</button>
+      <button type="button" aria-pressed="false"><span>C</span>Full</button>
+    </div>
+    <div class="bass-deck">
+      <button id="bass-play" type="button" aria-label="Play comparison"><svg viewBox="0 0 32 32" width="26" aria-hidden="true"><path d="M8 3 29 16 8 29z"/></svg></button>
+      <div class="bass-track">
+        <svg id="bass-wave" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <svg id="bass-elapsed" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <input id="bass-position" type="range" min="0" max="1000" value="0" aria-label="Position in current pass">
+      </div>
+      <div class="bass-tools">
+        <span id="bass-clock">0.00 / 7.56 s</span>
+        <button id="bass-loop" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13V9a3 3 0 0 1 3-3h13m-4-4 4 4-4 4m4 1v4a3 3 0 0 1-3 3H4m4-4-4 4 4 4"/></svg>Loop pass</button>
+      </div>
+    </div>
+    <div class="row bass-info">
+      <p id="bass-note" role="status">Dry · Original recording</p>
+      <span>127 BPM &nbsp; / &nbsp; −16 LUFS</span>
+    </div>
+  </div>
+  <div class="row meta"><p>Play all three in order or switch at the same point in the loop.</p><a download href="media/Alloy-Bass-Core.wav">All three · 24-bit WAV ↓</a></div>
+</section>
+<section id="listen" class="block wrap">
+  <div class="tag">02 &nbsp; / &nbsp; Attack and sustain</div>
   <div class="row lead"><h2>Hear the split.</h2><p>Three metal strikes, five ways. Listen for the click at the start of each hit and the ringing note that follows.</p></div>
   <div class="passes" role="group" aria-label="Choose a two-second audio example">
     <button aria-pressed="false">Original</button><button aria-pressed="false">Transient solo</button><button aria-pressed="false">Tonal solo</button><button aria-pressed="false">Soften attack</button><button aria-pressed="false">Tame the ring</button>
@@ -61,21 +91,21 @@
     <div class="wavebox"><svg id="wave" viewBox="0 0 800 125" preserveAspectRatio="none" aria-hidden="true"></svg><b id="playhead"></b></div>
     <span class="clock">0.00 / 2 s</span>
   </div>
-  <div class="row meta"><p id="note" role="status">Original signal with the plug-in bypassed.</p><a download href="media/Alloy-Dynamics.wav">All five passes · WAV ↓</a></div>
+  <div class="row meta"><p id="note" role="status">Original signal with the plug-in bypassed.</p><button id="split-all" type="button">Play all five ▷</button><a download href="media/Alloy-Dynamics.wav">All five passes · WAV ↓</a></div>
   <noscript><audio controls src="media/Alloy-Dynamics.wav"></audio></noscript>
 </section>
 <section id="interface" class="block wrap">
-  <div class="tag">02 &nbsp; / &nbsp; Interface</div>
+  <div class="tag">03 &nbsp; / &nbsp; Interface</div>
   <div class="row lead"><h2>One frequency grid.</h2><p>Double-click a trace in the plug-in to give that layer its own dynamic band. Each band can work on the attack, the tone or both.</p></div>
   <div class="views" role="group" aria-label="Preview a plug-in view">
-    <button aria-pressed="true">Split</button><button aria-pressed="false">History</button><button aria-pressed="false">Masking</button><button aria-pressed="false">Six bands</button>
+    <button aria-pressed="true">Bass Core</button><button aria-pressed="false">Split</button><button aria-pressed="false">History</button><button aria-pressed="false">Masking</button><button aria-pressed="false">Six bands</button>
   </div>
-  <button type="button" class="screen zoom" aria-label="Enlarge plug-in screenshot"><img src="media/Split-Focus-Dark.png" alt="Split view with orange transient and blue tonal spectra on a common axis" loading="lazy" width="1120" height="792"><span class="enlarge" aria-hidden="true">⤢</span></button>
-  <p class="caption" role="status">Orange traces the attack. Blue follows the sustain. Hold the display to compare the same moment before and after the bands.</p>
+  <button type="button" class="screen zoom" aria-label="Enlarge plug-in screenshot"><img src="media/Bass-Core-Dark.png" alt="Bass Core with band 1 selected, a 160 Hz low shelf and the Iron circuit" loading="lazy" width="1120" height="792"><span class="enlarge" aria-hidden="true">⤢</span></button>
+  <p class="caption" role="status">Bass Core sends band 1 to Iron. The shelf stays at 0 dB. Switch to Full to hear the same settings across the entire mix.</p>
 </section>
 <section id="core" class="wrap block">
   <div class="corecopy">
-    <div class="tag">03 &nbsp; / &nbsp; Colour</div>
+    <div class="tag">04 &nbsp; / &nbsp; Colour</div>
     <h2>Analog Core.</h2>
     <p>Watch the copper respond to each strike. The glow inside the coil follows the sustain, and the output waveform shapes the filaments.</p>
     <div class="circuits" role="group" aria-label="Play a circuit from the clip"><button aria-pressed="false">Iron</button><button aria-pressed="false">Diode</button><button aria-pressed="false">Bus</button></div>
@@ -85,13 +115,13 @@
 </section>
 <section id="build" class="wrap block row">
   <div>
-    <div class="tag">Version 0.2.2</div><h2>Alloy for Mac.</h2>
-    <a class="cta" id="download" href="https://github.com/tomislavrupic/PXL-Alloy-EQ/releases/download/v0.2.2/PXL-Alloy-EQ-0.2.2-Apple-Silicon.dmg">Download for Mac <span aria-hidden="true">↓</span></a>
+    <div class="tag">Version 0.3.0</div><h2>Alloy for Mac.</h2>
+    <a class="cta" id="download" href="https://github.com/tomislavrupic/PXL-Alloy-EQ/releases/download/v0.3.0/PXL-Alloy-EQ-0.3.0-Apple-Silicon.dmg">Download for Mac <span aria-hidden="true">↓</span></a>
   </div>
   <div>
     <p>AU and VST3 for Apple Silicon on macOS 12 or later. Developer ID signed and notarized by Apple.</p>
     <p>Quit your DAW, open the disk image and follow Install.txt. Reopen your DAW and look for PXL Alloy EQ under Pixel Records.</p>
-    <div class="downloads"><a href="https://github.com/tomislavrupic/PXL-Alloy-EQ#installation">Install guide</a><a href="https://github.com/tomislavrupic/PXL-Alloy-EQ/releases/tag/v0.2.2">Release notes</a><a href="https://github.com/tomislavrupic/PXL-Alloy-EQ/releases/download/v0.2.2/SHA256SUMS.txt">SHA-256</a></div>
+    <div class="downloads"><a href="https://github.com/tomislavrupic/PXL-Alloy-EQ#installation">Install guide</a><a href="https://github.com/tomislavrupic/PXL-Alloy-EQ/releases/tag/v0.3.0">Release notes</a><a href="https://github.com/tomislavrupic/PXL-Alloy-EQ/releases/download/v0.3.0/SHA256SUMS.txt">SHA-256</a></div>
   </div>
 </section>
 </main>

@@ -69,6 +69,7 @@ function monitor() {
   tick=requestAnimationFrame(monitor);
 }
 function listen(i,all=false) {
+  bass.pause();
   stop();
   video.pause();
   comparing=all;
@@ -89,8 +90,138 @@ transport(false);
 passes.forEach((b,i)=>b.onclick=()=>running && i===current?stop():listen(i));
 play.onclick=()=>running?stop():listen(current);
 audio.onended=stop;
-one('#hear').onclick=()=>listen(0,true);
+one('#split-all').onclick=()=>listen(0,true);
+
+// Mirror Patch is a single lossless WAV. The three equal-length passes share
+// one transport, so a change of routing moves by an exact number of frames.
+const bass=one('#bass-audio'), bassPlay=one('#bass-play'), loopButton=one('#bass-loop');
+const choices=group('.bass-passes'), slider=one('#bass-position'), elapsed=one('#bass-elapsed');
+const span=362659/48000;
+// Media clocks can round an exact sample boundary down to microseconds.
+const passAt=t=>Math.min(2,Math.floor((t+1/96000)/span));
+const bassNotes=['Dry · Original recording','Bass Core · Iron on band 1 at 160 Hz','Full · Iron on the whole mix'];
+// 240 stereo peak/RMS bins per pass, measured from Alloy-Bass-Core.wav.
+const bassPeaks=[
+  "hsPa1sVoXUpweVtsgGhdl7ze2LyNVTuRk1RweU47hdTNydmmPzeKUjRjdGtbjrnNzt+hXz6gZV5Xo3ZGj9Th1NdwTzyTXlxQj21RmcHh48yPTDWqfV5nZlFKgM/WztaSZDZzVThSl3lfncfXyt2Vem2fXVZZmW5HiMLp199yWEuTYUhGjl9TnLXf5NK2TjWjeWZbbkdPhs3Vw8yfWkZoVERKpI5emr7w4uCZbTKPb1BcgFs/lOD13txzXkevXjFQf2NNqbfi19GfUDufe0hYiGNXitfq3N24VDVxcUtZi3yBq6jTvbyJTj+oeWxjj3Bb",
+  "iMXHwbhmWk90clVvhmpSmMXRx6yHTjmUmlhwhVE9jtrBv8ujQzqQWDdoeW5bkr+/uNObXz2sYlhSqndFkdzMvspzTTeZXVlHiGNJpMfQzL6FQjKtgl5tbVdOh9LJwNGSaDl5WjxXn3pbqM3IuNKZfGyhYVJSoGxIk8bZwtp6UUaTYUFEmVpNprrKx7u0STKpfWNddUlTj9PItLyjYkptWEdPqJJXo8LdytKccDGPeEtkflw9mubcx9NzVT6zYDJQhWlItb7QwsKcRzafg0tYjWhbk9zdyc62Vjh4d09ej314tK7DsbWHUD+we25rimpY",
+  "isTHwbhmWk90clZxhmtTm8XRx6yHTjmSmVhxhFA9jNrCwMyjQzqQWDdoeW5bkr/AudOaXzyrYldTqXZFkN3MvspyTjeZXVlHiWNJo8jQzL6EQjKthF5sbFdOiNLJwdGSZzp4WT1XoHpbqMzIuNOZfWyiYVJTn2tIksfZwtp6UEaSYUFEl1tNprrKx7y0STKofWNddklTjNTHtLykYUpuWEdPqpJXpcHdytKccDGOeEtkfVw9mOfcyNNzVT2zYTJQhWhJtb7QwsKcSDafhEtYjmhcldvdyc63VTh4d09ekH14tK7DsbWIUT+wfG5qimpY"
+];
+let pass=-1, loop=false, frame=0, pending=null;
+function drawBass() {
+  const bins=Array.from(atob(bassPeaks[pass]),c=>c.charCodeAt(0)/255);
+  // Keep the gaps between strokes on phones by grouping adjacent samples.
+  const width=one('#bass-wave').clientWidth;
+  const step=width<320?3:width<580?2:1;
+  const values=Array.from({length:bins.length/step},(_,i)=>
+    Math.max(...bins.slice(i*step,(i+1)*step)));
+  draw(one('#bass-wave'),values,1000,100);
+  draw(elapsed,values,1000,100);
+}
+function choose(i) {
+  if(pass===i) return;
+  pass=i;
+  mark(choices,i);
+  one('#bass-note').textContent=bassNotes[i];
+  drawBass();
+}
+function showTime(t) {
+  const pos=Math.min(1,Math.max(0,t/span));
+  slider.value=Math.round(pos*1000);
+  slider.setAttribute('aria-valuetext',(pos*span).toFixed(2)+' seconds');
+  elapsed.style.setProperty('--at',pos*100+'%');
+  one('#bass-clock').textContent=(pos*span).toFixed(2)+' / '+span.toFixed(2)+' s';
+}
+function move(i,t) {
+  choose(i);
+  t=Math.min(span-.001,Math.max(0,t));
+  showTime(t);
+  const position=i*span+t;
+  if(bass.readyState) {
+    pending=null;
+    bass.currentTime=position;
+  } else pending=position;
+}
+function updateBass() {
+  cancelAnimationFrame(frame);
+  if(pending===null && !bass.ended) {
+    const time=bass.currentTime;
+    if(loop && !bass.paused && time>=(pass+1)*span) move(pass,time-(pass+1)*span);
+    else {
+      choose(passAt(time));
+      showTime(time-pass*span);
+    }
+  }
+  if(!bass.paused) frame=requestAnimationFrame(updateBass);
+}
+function showBassPlay() {
+  const on=!bass.paused;
+  bassPlay.setAttribute('aria-label',on?'Pause comparison':'Play comparison');
+  bassPlay.querySelector('path').setAttribute('d',on?'M7 5h6v22H7zM19 5h6v22h-6z':'M8 3 29 16 8 29z');
+  updateBass();
+}
+function startBass() {
+  stop();
+  video.pause();
+  bass.play().catch(error=>{
+    if(error.name==='AbortError') return;
+    showBassPlay();
+    one('#bass-note').textContent='Playback unavailable. Download the WAV below.';
+  });
+}
+function setLoop(on) {
+  loop=on;
+  loopButton.setAttribute('aria-pressed',String(on));
+}
+bass.onloadedmetadata=()=>{
+  if(pending!==null) {
+    bass.currentTime=pending;
+    pending=null;
+  }
+};
+bass.onplay=showBassPlay;
+bass.onpause=showBassPlay;
+bass.onseeked=updateBass;
+bass.onended=()=>{
+  move(loop?pass:0,0);
+  if(loop) startBass();
+};
+bassPlay.onclick=()=>bass.paused?startBass():bass.pause();
+loopButton.onclick=()=>setLoop(!loop);
+slider.oninput=()=>move(pass,Number(slider.value)*span/1000);
+choices.forEach((b,i)=>b.onclick=()=>{
+  const time=pending??bass.currentTime;
+  const offset=Math.max(0,time-passAt(time)*span);
+  move(i,offset);
+  startBass();
+});
+one('#hear').onclick=()=>{
+  setLoop(false);
+  move(0,0);
+  startBass();
+};
+bass.controls=false;
+one('#bass-player').hidden=false;
+choose(0);
+showTime(0);
+if(window.ResizeObserver) new ResizeObserver(drawBass).observe(one('.bass-track'));
+
+// Static preview servers without range support cannot reliably seek to B/C.
+// Only cache this WAV locally when the server does not offer byte ranges.
+if(/^https?:$/.test(location.protocol) && !navigator.connection?.saveData) {
+  const url=bass.src;
+  const prepareBass=async()=>{
+    const head=await fetch(url,{method:'HEAD'});
+    if(head.headers.get('accept-ranges')==='bytes') return;
+    const r=await fetch(url);
+    if(!r.ok) return;
+    const blob=await r.blob();
+    if(bass.paused && bass.currentTime===0 && pending===null) bass.src=URL.createObjectURL(blob);
+  };
+  prepareBass().catch(()=>{ /* The direct media URL stays available. */ });
+}
+
 const screenInfo=[
+  ['Bass-Core-Dark','Bass Core with band 1 selected, a 160 Hz low shelf and the Iron circuit','Bass Core sends band 1 to Iron. The shelf stays at 0 dB. Switch to Full to hear the same settings across the entire mix.'],
   ['Split-Focus-Dark','Split view with orange transient and blue tonal spectra on a common axis','Orange traces the attack. Blue follows the sustain. Hold the display to compare the same moment before and after the bands.'],
   ['Split-History','Two seconds of transient and tonal activity behind the live spectra','The newest sound appears at the top. Horizontal flashes mark short hits. A sustained note leaves a vertical trail.'],
   ['Split-Focus-Mask-Dark','An orange masking overlay and a purple sidechain spectrum on the EQ grid','Route a second track to the sidechain. The dashed contour estimates masking before processing. Orange shows what remains.'],
@@ -122,7 +253,7 @@ function showCircuit() {
   mark(circuits,i);
   if(one('.circuit-note').textContent!==voicings[i]) one('.circuit-note').textContent=voicings[i];
 }
-video.onplay=()=>{stop();showCircuit();};
+video.onplay=()=>{bass.pause();stop();showCircuit();};
 video.ontimeupdate=()=>{if(!video.paused)showCircuit();};
 video.onseeked=showCircuit;
 video.onended=()=>mark(circuits,-1);
@@ -132,7 +263,7 @@ circuits.forEach((b,i)=>b.onclick=()=>{
   showCircuit();
   video.play().catch(e=>{if(e.name!=='AbortError') one('.circuit-note').textContent='Use the video controls to start playback.';});
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();video.pause();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){bass.pause();stop();video.pause();}});
 
 // Mirror Patch has no audio stream. Respect reduced motion and pause offscreen.
 const mirror = one('#mirror'), motion = one('#motion');
